@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 interface CarInfo {
   rez_id: string;
@@ -117,6 +118,20 @@ export default function ReservationModal({ car, onClose }: Props) {
               <div>
                 <label className="block text-xs text-gray-400 uppercase tracking-widest font-semibold mb-1">E-Posta</label>
                 <input required type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full bg-dark-950 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary-500 transition-colors" placeholder="ahmet@ornek.com" />
+              </div>
+
+              {/* KVKK & Legal Consent Checkbox */}
+              <div className="flex items-start space-x-3 pt-1">
+                <input 
+                  required 
+                  type="checkbox" 
+                  id="kvkk-consent" 
+                  className="mt-1 h-4 w-4 rounded border-gray-600 bg-dark-950 text-primary-600 focus:ring-primary-500 accent-primary-600 cursor-pointer flex-shrink-0" 
+                />
+                <label htmlFor="kvkk-consent" className="text-xs text-gray-400 leading-relaxed cursor-pointer select-none">
+                  <Link href="/kvkk" target="_blank" className="text-primary-400 underline hover:text-primary-300">KVKK Aydınlatma Metni</Link>'ni ve{' '}
+                  <Link href="/kiralama-kosullari" target="_blank" className="text-primary-400 underline hover:text-primary-300">Kiralama Koşulları</Link>'nı okudum, kişisel verilerimin rezervasyon süreçlerinin yürütülmesi amacıyla işlenmesini kabul ediyorum.
+                </label>
               </div>
 
               {error && <p className="text-red-500 text-sm">{error}</p>}
