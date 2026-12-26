@@ -37,22 +37,23 @@ export default async function Filomuz() {
   let availabilityChecked = false;
 
   try {
-    const now = new Date();
-    const pickup = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+    // Always compute Turkey time (UTC+3) regardless of Vercel server timezone (UTC)
+    const turkeyNowMs = Date.now() + 3 * 60 * 60 * 1000;
+    const pickup = new Date(turkeyNowMs + 2 * 60 * 60 * 1000);
     const dropoff = new Date(pickup.getTime() + 24 * 60 * 60 * 1000);
 
     const rezParams = {
       Pickup_ID: '1',
       Drop_Off_ID: '1',
-      Pickup_Day: String(pickup.getDate()).padStart(2, '0'),
-      Pickup_Month: String(pickup.getMonth() + 1).padStart(2, '0'),
-      Pickup_Year: String(pickup.getFullYear()),
-      Pickup_Hour: String(pickup.getHours()).padStart(2, '0'),
+      Pickup_Day: String(pickup.getUTCDate()).padStart(2, '0'),
+      Pickup_Month: String(pickup.getUTCMonth() + 1).padStart(2, '0'),
+      Pickup_Year: String(pickup.getUTCFullYear()),
+      Pickup_Hour: String(pickup.getUTCHours()).padStart(2, '0'),
       Pickup_Min: '00',
-      Drop_Off_Day: String(dropoff.getDate()).padStart(2, '0'),
-      Drop_Off_Month: String(dropoff.getMonth() + 1).padStart(2, '0'),
-      Drop_Off_Year: String(dropoff.getFullYear()),
-      Drop_Off_Hour: String(dropoff.getHours()).padStart(2, '0'),
+      Drop_Off_Day: String(dropoff.getUTCDate()).padStart(2, '0'),
+      Drop_Off_Month: String(dropoff.getUTCMonth() + 1).padStart(2, '0'),
+      Drop_Off_Year: String(dropoff.getUTCFullYear()),
+      Drop_Off_Hour: String(dropoff.getUTCHours()).padStart(2, '0'),
       Drop_Off_Min: '00',
       Currency: 'TL',
     };
