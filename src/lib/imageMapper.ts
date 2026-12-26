@@ -1,4 +1,8 @@
 export function getCarImage(brand: string, type: string, apiImagePath?: string, groupName?: string): string {
+  if (apiImagePath && apiImagePath.startsWith('/cars/')) {
+    return apiImagePath;
+  }
+
   // Normalize strings completely to avoid Turkish character bugs (e.g. FİAT -> fiat)
   const normalize = (str: string) => {
     return str

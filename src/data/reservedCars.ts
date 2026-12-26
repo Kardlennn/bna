@@ -1,0 +1,163 @@
+export interface ReservedCar {
+  id: string;
+  group_id: string;
+  group_name: string;
+  brand: string;
+  type: string;
+  fuel: string;
+  transmission: string;
+  chairs: string;
+  big_bags: string;
+  dailyPrice: number;
+  imagePath: string;
+}
+
+export const RESERVED_CARS: ReservedCar[] = [
+  {
+    id: 'res-mercedes-e180',
+    group_id: 'res-mercedes-e180',
+    group_name: 'MERCEDES E 180 BENZİN OTOMATİK',
+    brand: 'MERCEDES-BENZ',
+    type: 'E 180',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '3',
+    dailyPrice: 8000,
+    imagePath: '/cars/mercedes-e180.webp',
+  },
+  {
+    id: 'res-bmw-g30',
+    group_id: 'res-bmw-g30',
+    group_name: 'BMW G30 BENZİN OTOMATİK',
+    brand: 'BMW',
+    type: 'G30',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '3',
+    dailyPrice: 8000,
+    imagePath: '/cars/bmw-g30.webp',
+  },
+  {
+    id: 'res-audi-a6',
+    group_id: 'res-audi-a6',
+    group_name: 'AUDİ A6 BENZİN OTOMATİK',
+    brand: 'AUDI',
+    type: 'A6',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '3',
+    dailyPrice: 10000,
+    imagePath: '/cars/audi-a6.webp',
+  },
+  {
+    id: 'res-skoda-superb',
+    group_id: 'res-skoda-superb',
+    group_name: 'SKODA SUPERB BENZİN OTOMATİK',
+    brand: 'SKODA',
+    type: 'SUPERB',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '3',
+    dailyPrice: 5000,
+    imagePath: '/cars/skoda-superb.webp',
+  },
+  {
+    id: 'res-honda-civic',
+    group_id: 'res-honda-civic',
+    group_name: 'HONDA CİVİC BENZİN OTOMATİK',
+    brand: 'HONDA',
+    type: 'CIVIC',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '2',
+    dailyPrice: 4000,
+    imagePath: '/cars/honda-civic.webp',
+  },
+  {
+    id: 'res-nissan-qashqai',
+    group_id: 'res-nissan-qashqai',
+    group_name: 'NİSSAN QASHQAİ BENZİN OTOMATİK',
+    brand: 'NISSAN',
+    type: 'QASHQAI',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '3',
+    dailyPrice: 4000,
+    imagePath: '/cars/nissan-qashqai.webp',
+  },
+  {
+    id: 'res-peugeot-308',
+    group_id: 'res-peugeot-308',
+    group_name: 'PEUGEOT 308 BENZİN OTOMATİK',
+    brand: 'PEUGEOT',
+    type: '308',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '2',
+    dailyPrice: 3500,
+    imagePath: '/cars/peugeot-308.webp',
+  },
+  {
+    id: 'res-hyundai-i20',
+    group_id: 'res-hyundai-i20',
+    group_name: 'HYUNDAİ İ20 BENZİN OTOMATİK',
+    brand: 'HYUNDAI',
+    type: 'i20',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '2',
+    dailyPrice: 3000,
+    imagePath: '/cars/hyundai-i20.webp',
+  },
+  {
+    id: 'res-renault-megane',
+    group_id: 'res-renault-megane',
+    group_name: 'RENAULT MEGANE BENZİN OTOMATİK',
+    brand: 'RENAULT',
+    type: 'MEGANE',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '3',
+    dailyPrice: 3000,
+    imagePath: '/cars/renault-megane.webp',
+  },
+  {
+    id: 'res-citroen-c4x',
+    group_id: 'res-citroen-c4x',
+    group_name: 'CİTROEN C4X BENZİN OTOMATİK',
+    brand: 'CITROEN',
+    type: 'C4 X',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '3',
+    dailyPrice: 2850,
+    imagePath: '/cars/citroen-c4x.webp',
+  },
+  {
+    id: 'res-opel-corsa',
+    group_id: 'res-opel-corsa',
+    group_name: 'OPEL CORSA BENZİN OTOMATİK',
+    brand: 'OPEL',
+    type: 'CORSA',
+    fuel: 'Benzin',
+    transmission: 'Otomatik',
+    chairs: '5',
+    big_bags: '2',
+    dailyPrice: 2500,
+    imagePath: '/cars/opel-corsa.webp',
+  },
+];
+
+export function formatTurkishPrice(amount: number): string {
+  return amount.toLocaleString('tr-TR');
+}

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import { fetchTurev } from '@/lib/turevApi';
 import { getCarImage } from '@/lib/imageMapper';
+import { RESERVED_CARS, formatTurkishPrice } from '@/data/reservedCars';
 
 export const metadata = {
   title: 'Filomuz | BNA Rent A Car',
@@ -103,6 +104,82 @@ export default async function Filomuz() {
                     Tarih Seç ve Fiyat Gör
                     <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                   </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {/* Always-Reserved Showcase Cars */}
+          {RESERVED_CARS.map((car) => (
+            <div key={car.id} className="bg-dark-900 rounded-[2rem] overflow-hidden border border-white/5 opacity-90 flex flex-col relative">
+              
+              {/* Reserved Badge */}
+              <div className="absolute top-5 right-5 z-20 bg-red-600/90 backdrop-blur-md text-white text-xs font-extrabold px-4 py-1.5 rounded-full tracking-wider uppercase shadow-[0_0_15px_rgba(220,38,38,0.5)] border border-red-400/30">
+                REZERVE EDİLDİ
+              </div>
+
+              {/* Image Container */}
+              <div className="relative h-64 overflow-hidden bg-white/5 flex items-center justify-center p-8 backdrop-blur-sm">
+                <div className="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent opacity-85 z-0"></div>
+                <img 
+                  src={car.imagePath} 
+                  alt={car.group_name}
+                  className="relative z-10 w-full h-full object-contain drop-shadow-2xl grayscale-[25%]"
+                />
+              </div>
+
+              {/* Content */}
+              <div className="p-8 flex-grow flex flex-col">
+                <div className="mb-6 flex justify-between items-start gap-2">
+                  <div>
+                    <h3 className="text-3xl font-extrabold text-white mb-2">
+                      {car.brand} {car.type}
+                    </h3>
+                    <p className="text-gray-500 text-sm font-medium tracking-wide uppercase">
+                      {car.group_name}
+                    </p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <span className="text-xs text-gray-400 block">Günlük</span>
+                    <span className="text-lg font-extrabold text-primary-400">{formatTurkishPrice(car.dailyPrice)} TL</span>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-y-4 gap-x-2 mb-8">
+                  <div className="flex items-center text-gray-300 text-sm font-medium">
+                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10">
+                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                    </div>
+                    {car.transmission}
+                  </div>
+                  <div className="flex items-center text-gray-300 text-sm font-medium">
+                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10">
+                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                    </div>
+                    {car.fuel}
+                  </div>
+                  <div className="flex items-center text-gray-300 text-sm font-medium">
+                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10">
+                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                    </div>
+                    {car.chairs} Koltuk
+                  </div>
+                  <div className="flex items-center text-gray-300 text-sm font-medium">
+                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10">
+                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                    </div>
+                    {car.big_bags} Bagaj
+                  </div>
+                </div>
+
+                <div className="mt-auto">
+                  <button 
+                    type="button"
+                    disabled
+                    className="w-full flex items-center justify-center bg-white/5 text-gray-500 font-bold py-4 rounded-xl border border-white/5 cursor-not-allowed select-none"
+                  >
+                    Rezerve / Müsait Değil
+                  </button>
                 </div>
               </div>
             </div>

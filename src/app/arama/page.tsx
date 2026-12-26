@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import ReservationModal from '@/components/ReservationModal';
 import { getCarImage } from '@/lib/imageMapper';
+import { RESERVED_CARS, formatTurkishPrice } from '@/data/reservedCars';
 
 interface SearchResult {
   rez_id: string;
@@ -105,7 +106,7 @@ function SearchResultsContent() {
     );
   }
 
-  if (results.length === 0) {
+  if (results.length === 0 && RESERVED_CARS.length === 0) {
     return (
       <div className="text-center py-20 bg-dark-900/50 rounded-3xl border border-white/5 max-w-3xl mx-auto shadow-2xl">
         <svg className="w-24 h-24 text-gray-600 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
@@ -115,8 +116,24 @@ function SearchResultsContent() {
     );
   }
 
+  const pickupDateStr = searchParams.get('pickupDate');
+  const dropoffDateStr = searchParams.get('dropoffDate');
+  let rentalDays = 1;
+  if (results.length > 0 && results[0].days) {
+    rentalDays = Math.max(1, parseInt(results[0].days, 10) || 1);
+  } else if (pickupDateStr && dropoffDateStr) {
+    const diffMs = new Date(dropoffDateStr).getTime() - new Date(pickupDateStr).getTime();
+    rentalDays = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  }
+
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6">
+      {results.length === 0 && (
+        <div className="text-center py-8 px-6 bg-dark-900/60 rounded-2xl border border-white/10">
+          <h2 className="text-2xl font-bold text-white mb-2">Müsait Araç Kalmadı</h2>
+          <p className="text-gray-400 text-sm">Seçtiğiniz tarihlerde müsait aracımız bulunmamaktadır. Aşağıda rezerve edilmiş diğer filo araçlarımızı inceleyebilirsiniz.</p>
+        </div>
+      )}
       {results.map((car, idx) => (
         <div key={idx} className="bg-dark-900/80 backdrop-blur-md rounded-2xl md:rounded-[2rem] overflow-hidden border border-white/5 hover:border-primary-500/50 transition-all group flex flex-col md:flex-row shadow-xl hover:shadow-[0_10px_40px_rgba(239,68,68,0.15)]">
           
@@ -191,6 +208,83 @@ function SearchResultsContent() {
 
         </div>
       ))}
+
+      {/* Always-Reserved Showcase Cars */}
+      {RESERVED_CARS.map((car) => {
+        const totalRental = car.dailyPrice * rentalDays;
+        return (
+          <div key={car.id} className="bg-dark-900/70 backdrop-blur-md rounded-2xl md:rounded-[2rem] overflow-hidden border border-white/5 opacity-85 flex flex-col md:flex-row shadow-xl relative">
+            
+            {/* Car Image */}
+            <div className="w-full md:w-2/5 h-56 md:h-auto bg-white flex items-center justify-center p-8 relative overflow-hidden">
+              <div className="absolute top-4 left-4 bg-dark-900 text-white text-xs font-bold px-3 py-1 rounded-full border border-white/10 shadow-lg z-10">
+                {car.group_name}
+              </div>
+              <div className="absolute top-4 right-4 bg-red-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-lg z-10 tracking-wider uppercase">
+                REZERVE
+              </div>
+              <img 
+                src={car.imagePath} 
+                alt={car.group_name}
+                className="w-full h-full object-contain drop-shadow-2xl grayscale-[25%]"
+              />
+            </div>
+            
+            {/* Car Details */}
+            <div className="p-6 md:p-8 flex-1 flex flex-col justify-center border-b md:border-b-0 md:border-r border-white/5">
+              <h3 className="text-2xl md:text-3xl font-extrabold text-white mb-2">
+                {car.brand} {car.type}
+              </h3>
+              <p className="text-gray-400 text-sm mb-6">
+                {car.group_name}
+              </p>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center text-gray-300 text-sm font-medium bg-dark-950 px-3 py-2 rounded-lg border border-white/5">
+                  <span className="w-2 h-2 rounded-full bg-primary-500 mr-3"></span>
+                  {car.transmission}
+                </div>
+                <div className="flex items-center text-gray-300 text-sm font-medium bg-dark-950 px-3 py-2 rounded-lg border border-white/5">
+                  <span className="w-2 h-2 rounded-full bg-primary-500 mr-3"></span>
+                  {car.fuel}
+                </div>
+                <div className="flex items-center text-gray-300 text-sm font-medium bg-dark-950 px-3 py-2 rounded-lg border border-white/5">
+                  <span className="w-2 h-2 rounded-full bg-primary-500 mr-3"></span>
+                  {car.chairs} Koltuk
+                </div>
+                <div className="flex items-center text-gray-300 text-sm font-medium bg-dark-950 px-3 py-2 rounded-lg border border-white/5">
+                  <span className="w-2 h-2 rounded-full bg-primary-500 mr-3"></span>
+                  {car.big_bags} Bagaj
+                </div>
+              </div>
+            </div>
+
+            {/* Pricing & Disabled Action */}
+            <div className="w-full md:w-1/3 bg-dark-950 p-6 md:p-8 flex flex-col justify-center items-center text-center">
+              <div className="mb-2 w-full text-right">
+                <p className="text-gray-400 text-sm font-medium">Günlük</p>
+                <p className="text-xl font-bold text-white">{formatTurkishPrice(car.dailyPrice)} TL</p>
+              </div>
+              
+              <div className="w-full h-px bg-white/10 my-4"></div>
+
+              <div className="mb-6 w-full text-right">
+                <p className="text-gray-400 text-sm font-medium mb-1">{rentalDays} Günlük Toplam</p>
+                <p className="text-4xl font-extrabold text-gray-400">{formatTurkishPrice(totalRental)} <span className="text-2xl">TL</span></p>
+              </div>
+              
+              <button 
+                type="button"
+                disabled
+                className="w-full bg-white/5 text-gray-500 font-bold text-lg py-4 rounded-xl border border-white/5 cursor-not-allowed select-none"
+              >
+                Rezerve / Müsait Değil
+              </button>
+            </div>
+
+          </div>
+        );
+      })}
       
       <ReservationModal car={selectedCar} onClose={() => setSelectedCar(null)} />
     </div>
