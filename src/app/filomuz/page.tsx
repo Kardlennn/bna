@@ -92,7 +92,13 @@ export default async function Filomuz() {
 
         {/* Cars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {groups.map((group) => {
+          {[...groups]
+            .sort((a, b) => {
+              const aRented = availabilityChecked && !availableGroupIds.has(String(a.group_id));
+              const bRented = availabilityChecked && !availableGroupIds.has(String(b.group_id));
+              return Number(aRented) - Number(bRented);
+            })
+            .map((group) => {
             const isRented = availabilityChecked && !availableGroupIds.has(String(group.group_id));
             return (
               <div
