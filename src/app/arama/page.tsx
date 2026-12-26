@@ -131,7 +131,7 @@ function SearchResultsContent() {
       {results.length === 0 && (
         <div className="text-center py-8 px-6 bg-dark-900/60 rounded-2xl border border-white/10">
           <h2 className="text-2xl font-bold text-white mb-2">Müsait Araç Kalmadı</h2>
-          <p className="text-gray-400 text-sm">Seçtiğiniz tarihlerde müsait aracımız bulunmamaktadır. Aşağıda rezerve edilmiş diğer filo araçlarımızı inceleyebilirsiniz.</p>
+          <p className="text-gray-400 text-sm">Seçtiğiniz tarihlerde müsait aracımız bulunmamaktadır. Aşağıda şu an kirada olan diğer filo araçlarımızı inceleyebilirsiniz.</p>
         </div>
       )}
       {results.map((car, idx) => (
@@ -221,7 +221,7 @@ function SearchResultsContent() {
                 {car.group_name}
               </div>
               <div className="absolute top-4 right-4 bg-red-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-lg z-10 tracking-wider uppercase">
-                REZERVE
+                KİRADA
               </div>
               <img 
                 src={car.imagePath} 
@@ -278,7 +278,7 @@ function SearchResultsContent() {
                 disabled
                 className="w-full bg-white/5 text-gray-500 font-bold text-lg py-4 rounded-xl border border-white/5 cursor-not-allowed select-none"
               >
-                Rezerve / Müsait Değil
+                Kirada / Müsait Değil
               </button>
             </div>
 

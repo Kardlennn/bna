@@ -9,7 +9,7 @@ export const metadata = {
   description: 'Geniş ve premium araç filomuz içerisinden size en uygun olanı seçin.',
 };
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 interface CarGroup {
   group_id: string;
@@ -24,8 +24,54 @@ interface CarGroup {
   image_path?: string;
 }
 
+interface AvailableCar {
+  group_id?: string;
+  success?: string;
+}
+
 export default async function Filomuz() {
   const groups = await fetchTurev<CarGroup[]>('JsonGroup.aspx');
+
+  // Check real-time availability for today (+2h to +26h) to mark rented-out Turev cars as "KİRADA"
+  let availableGroupIds = new Set<string>();
+  let availabilityChecked = false;
+
+  try {
+    const now = new Date();
+    const pickup = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+    const dropoff = new Date(pickup.getTime() + 24 * 60 * 60 * 1000);
+
+    const rezParams = {
+      Pickup_ID: '1',
+      Drop_Off_ID: '1',
+      Pickup_Day: String(pickup.getDate()).padStart(2, '0'),
+      Pickup_Month: String(pickup.getMonth() + 1).padStart(2, '0'),
+      Pickup_Year: String(pickup.getFullYear()),
+      Pickup_Hour: String(pickup.getHours()).padStart(2, '0'),
+      Pickup_Min: '00',
+      Drop_Off_Day: String(dropoff.getDate()).padStart(2, '0'),
+      Drop_Off_Month: String(dropoff.getMonth() + 1).padStart(2, '0'),
+      Drop_Off_Year: String(dropoff.getFullYear()),
+      Drop_Off_Hour: String(dropoff.getHours()).padStart(2, '0'),
+      Drop_Off_Min: '00',
+      Currency: 'TL',
+    };
+
+    const availableCars = await fetchTurev<AvailableCar[]>('JsonRez.aspx', rezParams);
+    if (Array.isArray(availableCars)) {
+      const hasApiError = availableCars.some((item) => item.success === 'False');
+      if (!hasApiError) {
+        availabilityChecked = true;
+        availableGroupIds = new Set(
+          availableCars
+            .filter((item) => item.group_id)
+            .map((item) => String(item.group_id))
+        );
+      }
+    }
+  } catch {
+    availabilityChecked = false;
+  }
   
   return (
     <div className="min-h-screen flex flex-col bg-dark-950 relative overflow-hidden">
@@ -45,77 +91,104 @@ export default async function Filomuz() {
 
         {/* Cars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {groups.map((group) => (
-            <div key={group.group_id} className="bg-dark-900 rounded-[2rem] overflow-hidden border border-white/5 hover:border-primary-500/40 transition-all duration-500 group hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(239,68,68,0.15)] flex flex-col">
-              
-              {/* Image Container */}
-              <div className="relative h-64 overflow-hidden bg-white/5 flex items-center justify-center p-8 backdrop-blur-sm">
-                <div className="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent opacity-80 z-0"></div>
-                <img 
-                  src={getCarImage(group.brand, group.type, group.image_path, group.group_name)} 
-                  alt={group.group_name}
-                  className="relative z-10 w-full h-full object-contain transition-transform duration-700 group-hover:scale-110 drop-shadow-2xl"
-                />
+          {groups.map((group) => {
+            const isRented = availabilityChecked && !availableGroupIds.has(String(group.group_id));
+            return (
+              <div
+                key={group.group_id}
+                className={`bg-dark-900 rounded-[2rem] overflow-hidden border border-white/5 transition-all duration-500 flex flex-col relative ${
+                  isRented
+                    ? 'opacity-90'
+                    : 'hover:border-primary-500/40 group hover:-translate-y-2 hover:shadow-[0_20px_50px_rgba(239,68,68,0.15)]'
+                }`}
+              >
+                {isRented && (
+                  <div className="absolute top-5 right-5 z-20 bg-red-600/90 backdrop-blur-md text-white text-xs font-extrabold px-4 py-1.5 rounded-full tracking-wider uppercase shadow-[0_0_15px_rgba(220,38,38,0.5)] border border-red-400/30">
+                    KİRADA
+                  </div>
+                )}
+
+                {/* Image Container */}
+                <div className="relative h-64 overflow-hidden bg-white/5 flex items-center justify-center p-8 backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent opacity-80 z-0"></div>
+                  <img 
+                    src={getCarImage(group.brand, group.type, group.image_path, group.group_name)} 
+                    alt={group.group_name}
+                    className={`relative z-10 w-full h-full object-contain drop-shadow-2xl ${
+                      isRented ? 'grayscale-[25%]' : 'transition-transform duration-700 group-hover:scale-110'
+                    }`}
+                  />
+                </div>
+
+                {/* Content */}
+                <div className="p-8 flex-grow flex flex-col">
+                  <div className="mb-6">
+                    <h3 className="text-3xl font-extrabold text-white mb-2">
+                      {group.brand || group.type ? `${group.brand} ${group.type}` : group.group_name}
+                    </h3>
+                    <p className="text-gray-500 text-sm font-medium tracking-wide uppercase">
+                      {group.brand || group.type ? group.group_name : 'BAKIMLI PREMIUM FİLO'}
+                    </p>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-y-4 gap-x-2 mb-8">
+                    <div className="flex items-center text-gray-300 text-sm font-medium">
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
+                        <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                      </div>
+                      {group.transmission}
+                    </div>
+                    <div className="flex items-center text-gray-300 text-sm font-medium">
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
+                        <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                      </div>
+                      {group.fuel}
+                    </div>
+                    <div className="flex items-center text-gray-300 text-sm font-medium">
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
+                        <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                      </div>
+                      {group.chairs} Koltuk
+                    </div>
+                    <div className="flex items-center text-gray-300 text-sm font-medium">
+                      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
+                        <span className="w-2 h-2 rounded-full bg-primary-500"></span>
+                      </div>
+                      {group.big_bags} Bagaj
+                    </div>
+                  </div>
+
+                  <div className="mt-auto">
+                    {isRented ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full flex items-center justify-center bg-white/5 text-gray-500 font-bold py-4 rounded-xl border border-white/5 cursor-not-allowed select-none"
+                      >
+                        Kirada / Müsait Değil
+                      </button>
+                    ) : (
+                      <Link 
+                        href="/" 
+                        className="w-full flex items-center justify-center bg-white/5 hover:bg-primary-600 text-white font-bold py-4 rounded-xl transition-all duration-300 border border-white/10 hover:border-transparent group-hover:shadow-[0_0_20px_rgba(239,68,68,0.3)]"
+                      >
+                        Tarih Seç ve Fiyat Gör
+                        <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                      </Link>
+                    )}
+                  </div>
+                </div>
               </div>
+            );
+          })}
 
-              {/* Content */}
-              <div className="p-8 flex-grow flex flex-col">
-                <div className="mb-6">
-                  <h3 className="text-3xl font-extrabold text-white mb-2">
-                    {group.brand || group.type ? `${group.brand} ${group.type}` : group.group_name}
-                  </h3>
-                  <p className="text-gray-500 text-sm font-medium tracking-wide uppercase">
-                    {group.brand || group.type ? group.group_name : 'BAKIMLI PREMIUM FİLO'}
-                  </p>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-y-4 gap-x-2 mb-8">
-                  <div className="flex items-center text-gray-300 text-sm font-medium">
-                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
-                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
-                    </div>
-                    {group.transmission}
-                  </div>
-                  <div className="flex items-center text-gray-300 text-sm font-medium">
-                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
-                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
-                    </div>
-                    {group.fuel}
-                  </div>
-                  <div className="flex items-center text-gray-300 text-sm font-medium">
-                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
-                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
-                    </div>
-                    {group.chairs} Koltuk
-                  </div>
-                  <div className="flex items-center text-gray-300 text-sm font-medium">
-                    <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10 group-hover:border-primary-500/30 transition-colors">
-                      <span className="w-2 h-2 rounded-full bg-primary-500"></span>
-                    </div>
-                    {group.big_bags} Bagaj
-                  </div>
-                </div>
-
-                <div className="mt-auto">
-                  <Link 
-                    href="/" 
-                    className="w-full flex items-center justify-center bg-white/5 hover:bg-primary-600 text-white font-bold py-4 rounded-xl transition-all duration-300 border border-white/10 hover:border-transparent group-hover:shadow-[0_0_20px_rgba(239,68,68,0.3)]"
-                  >
-                    Tarih Seç ve Fiyat Gör
-                    <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Always-Reserved Showcase Cars */}
+          {/* Always-Rented Showcase Cars */}
           {RESERVED_CARS.map((car) => (
             <div key={car.id} className="bg-dark-900 rounded-[2rem] overflow-hidden border border-white/5 opacity-90 flex flex-col relative">
               
-              {/* Reserved Badge */}
+              {/* Rented Badge */}
               <div className="absolute top-5 right-5 z-20 bg-red-600/90 backdrop-blur-md text-white text-xs font-extrabold px-4 py-1.5 rounded-full tracking-wider uppercase shadow-[0_0_15px_rgba(220,38,38,0.5)] border border-red-400/30">
-                REZERVE EDİLDİ
+                KİRADA
               </div>
 
               {/* Image Container */}
@@ -178,7 +251,7 @@ export default async function Filomuz() {
                     disabled
                     className="w-full flex items-center justify-center bg-white/5 text-gray-500 font-bold py-4 rounded-xl border border-white/5 cursor-not-allowed select-none"
                   >
-                    Rezerve / Müsait Değil
+                    Kirada / Müsait Değil
                   </button>
                 </div>
               </div>
